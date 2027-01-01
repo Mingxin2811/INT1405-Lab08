@@ -1,0 +1,44 @@
+[SERVER] READY 127.0.0.1:63223
+[SERVER] READY 127.0.0.1:63224
+[SERVER] READY 127.0.0.1:63225
+[SERVER] READY 127.0.0.1:63226
+[SERVER] READY 127.0.0.1:63227
+N = 5, NR = 3, NW = 3. Ghi user1 = Bob lên S1, S2, S3.
+[S1] WRITE ACK user1 v=[1, '8f5b187097754f1e9ce589eedc6883af'] deleted=False
+[S2] WRITE ACK user1 v=[1, '8f5b187097754f1e9ce589eedc6883af'] deleted=False
+[S3] WRITE ACK user1 v=[1, '8f5b187097754f1e9ce589eedc6883af'] deleted=False
+
+Trước đồng bộ   S1 đến S5: ['Bob', 'Bob', 'Bob', 'trống', 'trống']
+[PROXY] READ user1 votes=[0, 0, 1], latest=1
+Đọc từ S5, S4, S3 nhận được Bob.
+[S1] PUSH-PULL S5 (chu kỳ 2s)
+[S5] GOSSIP apply user1 v=[1, '8f5b187097754f1e9ce589eedc6883af'] tombstone=False
+[S2] PUSH-PULL S3 (chu kỳ 2s)
+[S3] PUSH-PULL S1 (chu kỳ 2s)
+[S4] PUSH-PULL S2 (chu kỳ 2s)
+[S4] GOSSIP apply user1 v=[1, '8f5b187097754f1e9ce589eedc6883af'] tombstone=False
+
+Sau đồng bộ   S1 đến S5: ['Bob', 'Bob', 'Bob', 'Bob', 'Bob']
+[S1] WRITE ACK user1 v=[2, '8f5b187097754f1e9ce589eedc6883af'] deleted=True
+[S2] WRITE ACK user1 v=[2, '8f5b187097754f1e9ce589eedc6883af'] deleted=True
+[S3] WRITE ACK user1 v=[2, '8f5b187097754f1e9ce589eedc6883af'] deleted=True
+[S5] PUSH-PULL S2 (chu kỳ 2s)
+[S5] GOSSIP apply user1 v=[2, '8f5b187097754f1e9ce589eedc6883af'] tombstone=True
+[S1] PUSH-PULL S5 (chu kỳ 2s)
+[S2] PUSH-PULL S1 (chu kỳ 2s)
+[S3] PUSH-PULL S1 (chu kỳ 2s)
+[S4] PUSH-PULL S2 (chu kỳ 2s)
+[S4] GOSSIP apply user1 v=[2, '8f5b187097754f1e9ce589eedc6883af'] tombstone=True
+
+Sau khi xóa và gửi lại bản cũ cho S5   S1 đến S5: ['tombstone', 'tombstone', 'tombstone', 'tombstone', 'tombstone']
+[PROXY] READ user1 votes=[2, 2, 2], latest=2
+
+Dừng S5 và S4. Còn 3 máy.
+[S1] WRITE ACK alive v=[1, '8f5b187097754f1e9ce589eedc6883af'] deleted=False
+[S2] WRITE ACK alive v=[1, '8f5b187097754f1e9ce589eedc6883af'] deleted=False
+[S3] WRITE ACK alive v=[1, '8f5b187097754f1e9ce589eedc6883af'] deleted=False
+Dừng thêm S3. Còn 2 máy.
+read quorum unavailable: 2/3
+[S1] PUSH-PULL S2 (chu kỳ 2s)
+[S2] PUSH-PULL S4 (chu kỳ 2s)
+write quorum unavailable: 2/3
